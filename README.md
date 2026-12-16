@@ -40,6 +40,7 @@ npm test
 - `src/film.js`, `src/plan.js`, `src/hud.js`, `src/type3d.js`: the film. It uses the same boat and the same sea.
 - `film/`: renders the film. See [film/CREDITS.md](film/CREDITS.md).
 - `audio/`: voice, music and sounds.
+- `src/card.jpg`: the cover that X shows for the link. The `twitter:player` tags in `src/index.html` let X open the model in a square frame inside a post; `.embed` in `src/style.css` is the layout for that frame.
 - `tools/build.mjs`: builds `dist/index.html`, one file. `npm run dev` serves it at `http://127.0.0.1:5180`.
 - `tools/check.mjs`: uses the built page like a person does: mouse, fingers, keyboard, ten window sizes, accessibility.
 - `.github/workflows/pages.yml`: publishes the site after each push to `main`.

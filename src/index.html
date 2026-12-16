@@ -11,7 +11,20 @@
 <meta property="og:description" content="A 3D submarine you can take apart in your browser.">
 <meta property="og:url" content="https://fica99.github.io/pipe-to-submarine/">
 <meta property="og:image" content="https://fica99.github.io/pipe-to-submarine/card.jpg">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<!-- X opens the model inside a post: it loads twitter:player in a square frame -->
+<meta name="twitter:card" content="player">
+<meta name="twitter:site" content="@ficarolls">
+<meta name="twitter:creator" content="@ficarolls">
+<meta name="twitter:title" content="Take a submarine apart">
+<meta name="twitter:description" content="A 3D submarine. Tap and pull it apart right here.">
+<meta name="twitter:image" content="https://fica99.github.io/pipe-to-submarine/card.jpg">
+<meta name="twitter:image:alt" content="A yellow submarine with its hull, reactor, kitchen and sonar pulled apart under water">
+<meta name="twitter:player" content="https://fica99.github.io/pipe-to-submarine/?play">
+<meta name="twitter:player:width" content="800">
+<meta name="twitter:player:height" content="800">
+<script>if (new URLSearchParams(location.search).has('play')) document.documentElement.classList.add('embed')</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6fa8'/%3E%3Cpath d='M4 19a7 7 0 0 1 7-7h2V8h5v4h3a7 7 0 0 1 0 14H11a7 7 0 0 1-7-7Z' fill='%23ffb300'/%3E%3Ccircle cx='12' cy='19' r='2.2' fill='%2307204d'/%3E%3Ccircle cx='19' cy='19' r='2.2' fill='%2307204d'/%3E%3C/svg%3E">
 <style>/* styles */</style>
 </head>
@@ -30,6 +43,7 @@
 <div class="tools">
   <button type="button" id="mute" class="round" aria-pressed="false" aria-label="Mute sound" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
   <button type="button" id="reset" class="round" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v4.5h4.5"/><path d="M5.4 9.5A7.3 7.3 0 1 1 4.7 13"/></svg></button>
+  <a id="full" class="round" href="./" target="_blank" rel="noopener" aria-label="Open full page" title="Open full page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-8 8M17 14v5H5V7h5"/></svg></a>
 </div>
 
 <div id="tape" tabindex="0" role="slider" aria-label="Depth" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="400" aria-valuenow="60">

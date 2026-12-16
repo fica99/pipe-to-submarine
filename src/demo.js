@@ -9,7 +9,8 @@ import { sfx } from './sfx.js'
 import { count } from './count.js'
 
 const { sin, cos, PI, abs, max, min, exp, hypot, random } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D2R = PI / 180
-const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)')
+const $ = s => document.querySelector(s), embed = document.documentElement.classList.contains('embed'), // embed: inside a post on X
+   still = matchMedia('(prefers-reduced-motion: reduce)')
 const MAXD = 400, yOf = d => -0.3 * d - 1.2, dOf = y => max(0, (-1.2 - y) / 0.3), any = (a = 1) => (random() - 0.5) * a
 const TOUR = ['engine', 'reactor', 'air', 'galley', 'sauna', 'control', 'bunks', 'sonar', 'pressure', 'ballast', 'hull', 'sail', 'tail', 'prop'], SKIN = ['hull', 'nose', 'tail']
 const SPAN = { engine: 5.4, reactor: 5.4, air: 4.6, galley: 3.4, sauna: 3.4, control: 3.2, bunks: 3.4, sonar: 5.6, pressure: 15, ballast: 17, hull: 18, sail: 8, tail: 9, prop: 7, nose: 8, tiles: 20 }
@@ -143,7 +144,7 @@ async function start() {
   function drop() { if (!grab) return; const f = free[grab.id]; if (f.held) { f.held = false; f.loose = P[grab.id].userData.off.length() > 2.4; if (f.loose) f.v.multiplyScalar(0.6); else { f.v.set(0, 0, 0); sfx('snap', 0.6) } sync() } grab = null }
   const lift = e => { if (!touch.delete(e.pointerId)) return; if (touch.size < 2) pinch = null; if (touch.size) return; hand = false; document.body.classList.remove('grab'); const g = grab; drop(); tag(null); if (g && moved < 7 && e.type === 'pointerup') tap(g) }
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('pointerleave', () => tag(null)); canvas.addEventListener('webglcontextrestored', () => location.reload())
-  canvas.addEventListener('wheel', e => { e.preventDefault(); used(); cam.zoom = clamp(cam.zoom * exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0012)), 0.4, 4) }, { passive: false })
+  canvas.addEventListener('wheel', e => { if (embed && !e.ctrlKey) return; e.preventDefault(); used(); cam.zoom = clamp(cam.zoom * exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0012)), 0.4, 4) }, { passive: false })
   function tap(g) {
     if (g.man && !g.man.userData.hop) { g.man.userData.hop = true; S.hops.push({ g: g.man, u: 0, y0: g.man.position.y }); sfx('pop', 0.6) }
     if (g.id === 'prop' || g.id === 'engine') S.boost = min(26, S.boost + 12); if (S.mode === 'pipe') sfx('clang', 0.6); else if (!(g.man && S.picked === g.id)) choose(S.picked === g.id ? null : g.id)
@@ -159,8 +160,8 @@ async function start() {
   }
   const tour = n => { if (S.mode !== 'sub') setMode('sub'); const i = TOUR.indexOf(S.picked); choose(TOUR[i < 0 ? (n > 0 ? 0 : TOUR.length - 1) : (i + n + TOUR.length) % TOUR.length]) }
   function wire() { // the line from the card to the part
-    if (!S.picked) return; center(S.picked, dot).project(K); const x = (dot.x + 1) / 2 * innerWidth, y = (1 - dot.y) / 2 * innerHeight, r = card.getBoundingClientRect(), over = innerWidth < 760
-    const cx = over ? clamp(x, r.left + 24, r.right - 24) : x < r.left ? r.left : r.right, cy = over ? r.bottom : clamp(y, r.top + 24, r.bottom - 24); line.innerHTML = `<path d="M${cx} ${cy}L${x} ${y}"/><circle cx="${x}" cy="${y}" r="6"/>`
+    if (!S.picked) return; center(S.picked, dot).project(K); const x = (dot.x + 1) / 2 * innerWidth, y = (1 - dot.y) / 2 * innerHeight, r = card.getBoundingClientRect(), over = innerWidth < 760 || embed, low = embed ? r.top : r.bottom
+    const cx = over ? clamp(x, r.left + 24, r.right - 24) : x < r.left ? r.left : r.right, cy = over ? low : clamp(y, r.top + 24, r.bottom - 24); line.innerHTML = `<path d="M${cx} ${cy}L${x} ${y}"/><circle cx="${x}" cy="${y}" r="6"/>`
   }
 
   // ---------------------------------------------------------------- controls
