@@ -1,6 +1,10 @@
 node_modules/
 film/out/
 shots/
-audio/work/
+audio/work/*
+!audio/work/voice/
+!audio/work/music/
+audio/work/music/*
+!audio/work/music/deep-8.flac
 *.log
 __pycache__/

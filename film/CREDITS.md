@@ -8,6 +8,8 @@
 
 # Make It Again
 
+The voice and the music of the film are in `audio/work`, so you can skip the first two Python commands. A new run may give other music.
+
 You need Node.js, Google Chrome, FFmpeg and Python with `numpy`, `scipy`, `librosa`, `soundfile` and `pyloudnorm`. The voice and the music also need Kokoro and ACE-Step.
 
     npm ci && npm run build
