@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pipe to Submarine: take a submarine apart</title>
+<meta name="description" content="A 3D submarine you can take apart in your browser. Pull out the reactor, dive to 400 meters, crush a steel pipe and see with sonar.">
+<meta name="theme-color" content="#0a6fa8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pipe to Submarine">
+<meta property="og:description" content="A 3D submarine you can take apart in your browser.">
+<meta property="og:url" content="https://fica99.github.io/pipe-to-submarine/">
+<meta property="og:image" content="https://fica99.github.io/pipe-to-submarine/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6fa8'/%3E%3Cpath d='M4 19a7 7 0 0 1 7-7h2V8h5v4h3a7 7 0 0 1 0 14H11a7 7 0 0 1-7-7Z' fill='%23ffb300'/%3E%3Ccircle cx='12' cy='19' r='2.2' fill='%2307204d'/%3E%3Ccircle cx='19' cy='19' r='2.2' fill='%2307204d'/%3E%3C/svg%3E">
+<style>/* styles */</style>
+</head>
+<body>
+<main>
+<canvas id="sea" tabindex="0" role="application" aria-label="3D submarine. Arrow keys turn it, plus and minus zoom, Enter starts the tour of its parts."></canvas>
+<svg id="line" hidden aria-hidden="true"></svg>
+
+<header>
+  <h1>Pipe to Submarine</h1>
+  <div class="modes" role="group" aria-label="What to dive in">
+    <button type="button" data-mode="pipe" aria-pressed="false">Pipe</button>
+    <button type="button" data-mode="sub" aria-pressed="true">Submarine</button>
+  </div>
+</header>
+<div class="tools">
+  <button type="button" id="mute" class="round" aria-pressed="false" aria-label="Mute sound" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+  <button type="button" id="reset" class="round" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v4.5h4.5"/><path d="M5.4 9.5A7.3 7.3 0 1 1 4.7 13"/></svg></button>
+</div>
+
+<div id="tape" tabindex="0" role="slider" aria-label="Depth" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="400" aria-valuenow="60">
+  <div id="marks"><b id="goal"></b><div id="needle"><svg viewBox="0 0 46 28" aria-hidden="true"><path d="M0 0h32l14 14-14 14H0Z"/></svg><p><strong><span id="depth">60</span><small>m</small></strong><em id="atm">7 atmospheres</em></p></div></div>
+</div>
+
+<p id="tag" hidden aria-hidden="true"></p>
+<section id="card" hidden aria-labelledby="name">
+  <div aria-live="polite"><h2 id="name"></h2><p id="info"></p></div>
+  <nav aria-label="Parts">
+    <button type="button" id="prev" class="round" aria-label="Previous part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+    <button type="button" id="next" class="round" aria-label="Next part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+    <button type="button" id="close" class="round" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  </nav>
+</section>
+
+<p id="hint"><span class="sub-only">Pull any part. Drag the water to turn.</span></p>
+<p id="say" role="status"></p>
+
+<footer>
+  <button type="button" id="back" hidden>Put it back together</button>
+  <label class="apart sub-only"><span>Take apart</span><input id="apart" type="range" min="0" max="100" value="0" step="1"></label>
+  <div class="keys">
+    <button type="button" id="hull" class="sub-only" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 14a6 6 0 0 1 6-6h8a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-8a6 6 0 0 1-6-4Z"/><path d="M8 11h8.5v4H8ZM11 8V5h3v3"/></svg><span>Open hull</span></button>
+    <button type="button" id="quiet" class="sub-only" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.8"/><path d="M12 10.2c-2-3 .2-7 3.6-6.6.2 2.8-1 5-3.6 6.6ZM13.6 12.9c3.6-.3 6 3.6 4 6.3-2.5-1.2-3.8-3.3-4-6.3ZM10.4 12.9c-1.5 3.3-6 3.5-7.5.5 2-2 4.7-2.2 7.5-.5Z"/></svg><span>Go quiet</span></button>
+    <button type="button" id="ping" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><path d="M9.5 8a6 6 0 0 1 0 8M13.2 5.3a10 10 0 0 1 0 13.4M17 3a14 14 0 0 1 0 18"/></svg><span>Ping</span></button>
+    <button type="button" id="tour" class="sub-only" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5M10.5 8v5M8 10.5h5"/></svg><span>Tour</span></button>
+    <button type="button" id="blow" class="hot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V3M7.5 7.5 12 3l4.5 4.5"/><path d="M3 18c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/></svg><span>Surface!</span></button>
+  </div>
+</footer>
+
+<div id="sorry" role="alert"><h2>No 3D here</h2><p>This page needs WebGL 2. Turn on hardware acceleration in the browser settings, or open the page in a current Chrome, Edge, Firefox or Safari.</p></div>
+</main>
+<script type="module">/* script */</script>
+</body>
+</html>

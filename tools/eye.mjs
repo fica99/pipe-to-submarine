@@ -1,0 +1,7 @@
+// node tools/eye.mjs <out.jpg> <width> <height> <script> [seconds]: opens the built page, runs a script, waits, takes a picture
+import { chromium } from 'playwright-core'; import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path'
+const [out, w, h, js, wait = 5] = process.argv.slice(2), touch = w < 800
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +process.env.DPR || (touch ? 2 : 1), hasTouch: touch, isMobile: touch }), p = await c.newPage()
+p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|X4008|Program Info Log/.test(m.text())) console.log(m.type(), m.text().slice(0, 1500)) }); p.on('pageerror', e => console.log('pageerror', e.stack))
+await p.goto(pathToFileURL(resolve('dist/index.html')).href); await p.waitForSelector('body.ready', { timeout: 60000 }); await p.waitForTimeout(4500); if (js) { const r = await p.evaluate(js); if (r !== undefined) console.log(r) } await p.waitForTimeout(wait * 1000)
+console.log(await p.evaluate(async () => { let n = 0; const t = performance.now(); await new Promise(r => { const f = () => { n++; performance.now() - t > 1500 ? r() : requestAnimationFrame(f) }; f() }); return `fps ${Math.round(n / 1.5)} scale ${demo.scale} y ${demo.S.y.toFixed(1)}` })); await p.screenshot({ path: out, type: 'jpeg', quality: 88 }); await b.close()

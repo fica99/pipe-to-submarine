@@ -1,0 +1,126 @@
+/* Enamel keys from a ship's control desk, laid straight on the water. Cream, navy, hull yellow, signal orange. */
+@font-face { font-family: Dela; src: url('@fontsource/dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2') format('woff2'); font-display: block }
+@font-face { font-family: Sofia; font-weight: 1 1000; src: url('@fontsource-variable/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-wght-normal.woff2') format('woff2'); font-display: block }
+
+:root {
+  --cream: #fff4dd; --cream2: #f3dfb8; --navy: #07204d; --ink: #17336a; --yellow: #ffb300; --hot: #ff4a1f; --sea: #0a6fa8;
+  --drop: 0 8px 22px rgba(2, 14, 48, .34), inset 0 -3px 0 rgba(7, 32, 77, .13);
+  --pad: max(18px, env(safe-area-inset-left)); --top: max(16px, env(safe-area-inset-top)); --low: max(18px, env(safe-area-inset-bottom)); --out: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html, body, main { height: 100% }
+html, body { overflow: hidden; background: var(--sea); overscroll-behavior: none }
+body { font: 600 17px/1.35 Sofia, 'Arial Narrow', sans-serif; color: #fff; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none }
+::selection { background: var(--yellow); color: var(--navy) }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px var(--navy) }
+#sea { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; opacity: 0; transition: opacity .7s var(--out) }
+#sea:focus-visible { outline-offset: -6px; box-shadow: none }
+.ready #sea { opacity: 1 }
+.grab, .grab * { cursor: grabbing !important }
+svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+
+button { font: inherit; font-weight: 750; color: var(--navy); background: var(--cream); border: 0; border-radius: 14px; box-shadow: var(--drop); cursor: pointer; touch-action: manipulation; transition: background-color .18s, transform .3s var(--out), box-shadow .18s }
+button:hover { background: #fff }
+button:active { transform: translateY(2px) scale(.985); box-shadow: 0 3px 10px rgba(2, 14, 48, .4) }
+.round { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50% }
+
+header { position: fixed; top: var(--top); left: var(--pad); display: flex; align-items: center; gap: 20px }
+h1 { font: 400 22px/1 Dela, sans-serif; letter-spacing: -.01em; text-shadow: 0 2px 14px rgba(2, 14, 48, .5) }
+.modes { display: flex; padding: 4px; gap: 2px; border-radius: 18px; background: var(--navy) }
+.modes button { min-height: 36px; padding: 0 15px; background: none; color: #cfe2ff; box-shadow: none }
+.modes button:hover { color: #fff }
+.modes button[aria-pressed=true] { background: var(--yellow); color: var(--navy) }
+.tools { position: fixed; top: var(--top); right: max(18px, env(safe-area-inset-right)); display: flex; gap: 10px }
+#mute .slash, #mute[aria-pressed=true] .wave { display: none }
+#mute[aria-pressed=true] .slash { display: inline }
+
+/* the ruler: the marks on a ship's side. Pull the arrow down to dive */
+#tape { position: fixed; left: 0; top: 96px; bottom: 132px; width: 92px; cursor: ns-resize; touch-action: none; border-radius: 0 16px 16px 0 }
+#tape:focus-visible { outline-offset: -4px }
+#marks { position: absolute; inset: 14px 0 }
+#marks i { position: absolute; left: 0; width: 15px; height: 2px; margin-top: -1px; background: #fff; opacity: .62; box-shadow: 0 1px 4px rgba(2, 14, 48, .45) }
+#marks i[data-d] { width: 28px; height: 3px; opacity: 1 }
+#marks i[data-d]::after { content: attr(data-d); position: absolute; left: 36px; top: -11px; font: 750 16px/1.4 Sofia, sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(2, 14, 48, .8) }
+#marks i.off::after { opacity: 0 }
+#needle { position: absolute; left: 0; top: 15%; display: flex; align-items: center; height: 0; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(2, 14, 48, .45)) }
+#needle svg { width: 50px; height: 30px; fill: var(--hot); stroke: none }
+#needle p { margin-left: 8px; padding: 5px 12px 6px; border-radius: 12px; background: var(--navy); white-space: nowrap }
+#needle strong { display: block; font: 400 25px/1.05 Dela, sans-serif }
+#depth { display: inline-block; min-width: 1.2ch; font-variant-numeric: tabular-nums }
+#needle small { margin-left: 3px; font: 750 16px/1 Sofia, sans-serif }
+#needle em { display: block; font-style: normal; font-size: 14px; line-height: 1.2; color: #cfe2ff }
+#goal { position: absolute; left: 0; width: 34px; height: 4px; margin-top: -2px; border-radius: 0 3px 3px 0; background: var(--hot) }
+
+footer { position: fixed; left: 50%; bottom: var(--low); transform: translateX(-50%); display: flex; align-items: center; gap: 14px }
+.apart { display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 20px; border-radius: 16px; background: var(--navy); font-weight: 750; white-space: nowrap; box-shadow: 0 8px 22px rgba(2, 14, 48, .34) }
+input[type=range] { --v: 0%; appearance: none; -webkit-appearance: none; width: 190px; height: 44px; background: none; cursor: grab; touch-action: none; border-radius: 12px }
+input[type=range]:active { cursor: grabbing }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--yellow) var(--v), #3b5a94 var(--v)) }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--yellow) var(--v), #3b5a94 var(--v)) }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -11px; border-radius: 50%; background: var(--cream); border: 8px solid var(--hot); box-shadow: 0 3px 9px rgba(0, 0, 0, .4); transition: transform .3s var(--out) }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--cream); border: 8px solid var(--hot) }
+input[type=range]:active::-webkit-slider-thumb { transform: scale(1.12) }
+.keys { display: flex; gap: 10px }
+.keys button { display: flex; align-items: center; gap: 9px; height: 60px; padding: 0 18px 0 14px; white-space: nowrap }
+.keys button[aria-pressed=true] { background: var(--yellow) }
+.keys .hot { background: #d93508; color: #fff }
+.keys .hot:hover { background: #c22e05 }
+#back { position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%); height: 48px; padding: 0 22px; background: var(--navy); color: #fff; white-space: nowrap }
+#back:hover { background: #0e2f6b }
+#back:active { transform: translateX(-50%) scale(.98) }
+
+#tag { position: fixed; left: 0; top: 0; padding: 5px 12px 7px; border-radius: 10px; background: var(--navy); font-weight: 750; pointer-events: none; white-space: nowrap; will-change: transform }
+#card { position: fixed; right: max(28px, env(safe-area-inset-right)); top: 50%; width: 310px; transform: translateY(-58%); padding: 22px 22px 18px; border-radius: 22px; background: var(--cream); color: var(--ink); box-shadow: 0 18px 50px rgba(2, 14, 48, .42); animation: in .5s var(--out) }
+#card h2 { font: 400 27px/1.08 Dela, sans-serif; letter-spacing: -.02em; color: var(--navy); text-wrap: balance }
+#card p { margin-top: 9px; font-size: 19px; line-height: 1.32; text-wrap: pretty }
+#card nav { display: flex; gap: 8px; margin-top: 16px }
+#card .round { background: var(--navy); color: #fff; box-shadow: none }
+#card .round:hover { background: #12397e }
+#card #close { margin-left: auto; background: var(--cream2); color: var(--navy) }
+#card #close:hover { background: #e9cf9c }
+#line { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke: var(--cream); stroke-width: 3; filter: drop-shadow(0 2px 5px rgba(2, 14, 48, .5)) }
+#line circle { fill: var(--hot) }
+@keyframes in { from { opacity: 0; translate: 24px 0; filter: blur(6px) } }
+
+#hint, #say { position: fixed; left: 50%; bottom: calc(var(--low) + 84px); transform: translateX(-50%); width: max-content; max-width: min(86vw, 640px); font-size: 24px; line-height: 1.2; font-weight: 800; text-align: center; text-wrap: balance; text-shadow: 0 2px 4px rgba(2, 14, 48, .6), 0 2px 22px rgba(2, 14, 48, .7); pointer-events: none }
+#hint { opacity: 0; transition: opacity .5s }
+.ready #hint { opacity: 1; transition-delay: 1.6s }
+.used #hint, .picked #hint { opacity: 0; transition-delay: 0s }
+#say { opacity: 0 }
+#say.on { animation: say 4.6s both }
+@keyframes say { 0% { opacity: 0; translate: 0 12px } 8%, 82% { opacity: 1; translate: 0 0 } 100% { opacity: 0 } }
+.picked #say { display: none }
+.pipe .sub-only { display: none }
+
+#sorry { display: none }
+.dead main > :not(#sorry) { display: none !important }
+.dead #sorry { display: grid; place-content: center; height: 100%; padding: 32px; gap: 10px; max-width: 34em; margin: auto }
+#sorry h2 { font: 400 32px/1.1 Dela, sans-serif }
+
+@media (max-width: 1080px) {
+  .keys button { flex-direction: column; gap: 3px; justify-content: center; padding: 0 12px; font-size: 15px; line-height: 1.1; height: 64px; min-width: 78px }
+  .apart { height: 64px } input[type=range] { width: 130px }
+}
+@media (max-width: 760px) {
+  h1 { display: none }
+  #tape { top: 84px; bottom: 208px }
+  footer { left: 12px; right: 12px; transform: none; flex-direction: column; align-items: stretch; gap: 10px }
+  .apart { height: 52px; padding: 0 16px } input[type=range] { flex: 1; width: 0 }
+  .keys { gap: 7px }
+  .keys button { flex: 1; min-width: 0; padding: 0 2px; height: 62px; border-radius: 13px; font-size: 14px }
+  #card { top: calc(var(--top) + 58px); left: 14px; right: 14px; width: auto; transform: none; padding: 16px 18px 14px; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px }
+  #card h2 { font-size: 22px } #card p { font-size: 17px; margin-top: 5px } #card nav { margin: 0; gap: 6px }
+  .picked #tape { opacity: 0; pointer-events: none }
+  #hint, #say { bottom: calc(var(--low) + 148px); font-size: 22px }
+  @keyframes in { from { opacity: 0; translate: 0 -16px; filter: blur(6px) } }
+}
+@media (max-width: 380px) { .keys button { font-size: 13px } .modes button { padding: 0 11px } }
+@media (max-height: 520px) {
+  h1 { display: none } #tape { top: 64px; bottom: 78px } #marks i[data-d]:not([data-d='0'], [data-d='100'], [data-d='200'], [data-d='300'], [data-d='400'])::after { content: none }
+  footer { left: 50%; right: auto; transform: translateX(-50%); width: min(100vw - 24px, 780px); flex-direction: row; align-items: center; gap: 10px } .apart { flex: 1; min-width: 0; height: 52px; padding: 0 14px; gap: 10px; font-size: 15px } input[type=range] { flex: 1; width: 0; min-width: 60px }
+  .keys { gap: 6px } .keys button { flex: none; flex-direction: column; gap: 1px; height: 52px; min-width: 70px; padding: 0 8px; font-size: 14px } .keys svg { width: 20px; height: 20px }
+  #card { display: block; left: auto; right: max(16px, env(safe-area-inset-right)); width: 290px; transform: none; top: 66px; padding: 14px 16px } #card h2 { font-size: 21px } #card p { font-size: 16px; margin-top: 5px } #card nav { margin-top: 10px } .picked #tape { opacity: 1; pointer-events: auto }
+  #hint, #say { bottom: calc(var(--low) + 62px); font-size: 19px } .tools, header { top: max(10px, env(safe-area-inset-top)) }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-delay: 0s !important } #say.on { animation: none !important; opacity: 1 } }
