@@ -19,7 +19,7 @@ LINES = [
  ('silence2', "So cover the hull in rubber tiles, and swap the propeller for seven curved blades. No bubbles. No sound."),
  ('sonar', "It's pitch black, so you see with sound. One ping, and the sea floor draws itself."),
  ('air', "Boil the sea for fresh water. Split that water for oxygen. Now you only run out of food."),
- ('home', "So add bunks, a sauna, and a cook making borscht, four hundred meters down."),
+ ('home', "So add bunks, a sauna, and a cook making tomato soup, four hundred meters down."),
  ('end1', "Congratulations. Now it's a submarine."),
  ('end2', "Go on. Take it apart."),
 ]

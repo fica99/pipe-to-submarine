@@ -26,7 +26,7 @@ const layout = async page => { const bad = await is(page, () => { const r = [...
 
 try {
   // ---- mouse
-  const p = await open(1440, 900); await ready(p); await audit(p); await layout(p)
+  const p = await open(1440, 900, {}, () => { window.events = []; window.goatcounter = { count: e => events.push(e) } }); await ready(p); await audit(p); await layout(p)
   const az = await is(p, () => demo.cam.az); await p.mouse.move(700, 180); await p.mouse.down(); await p.mouse.move(820, 190, { steps: 6 }); await p.mouse.up(); assert.ok(Math.abs(await is(p, () => demo.cam.az) - az) > 8, 'the water does not turn the view')
   await p.mouse.wheel(0, -400); assert.ok(await is(p, () => demo.cam.zoom) > 1.2, 'the wheel does not zoom'); await p.click('#reset'); await p.waitForTimeout(900)
   let [x, y] = await spot(p, 'reactor'); await p.mouse.move(x, y); await p.waitForTimeout(150); await p.mouse.move(x + 1, y); assert.match(await p.innerText('#tag'), /reactor/i)
@@ -50,7 +50,9 @@ try {
   await p.focus('#apart'); await p.keyboard.press('End'); assert.equal(await is(p, () => demo.S.apartTo), 1)
   const seen = new Set(); await p.focus('#sea'); for (let i = 0; i < 16; i++) { await p.keyboard.press('Tab'); seen.add(await is(p, () => { const e = document.activeElement, s = getComputedStyle(e); if (e !== document.body && s.outlineStyle === 'none') throw Error('no focus ring on ' + e.id); return e.id || e.dataset.mode || e.tagName })) } for (const id of ['mute', 'reset', 'tape', 'apart', 'hull', 'quiet', 'ping', 'tour', 'blow']) assert.ok(seen.has(id), 'Tab does not reach ' + id)
   for (const [width, height] of [[320, 568], [360, 640], [390, 844], [430, 932], [667, 375], [844, 390], [768, 1024], [1024, 768], [1280, 720], [1920, 1080]]) { await p.setViewportSize({ width, height }); await is(p, () => { demo.choose(null); demo.S.apartTo = 0 }); await p.waitForTimeout(250); await layout(p); await is(p, () => demo.choose('reactor')); await p.waitForTimeout(700); await layout(p); await is(p, () => demo.setMode('pipe')); await p.waitForTimeout(150); await layout(p); await is(p, () => demo.setMode('sub')) }
-  console.log('Keyboard and ten window sizes OK'); await p.context().close()
+  await p.waitForFunction(() => events.length > 30); await p.waitForTimeout(3000); const sent = await is(p, () => events.map(e => e.path)); assert.equal(sent.length, new Set(sent).size, 'an action is counted twice'); assert.ok(await is(p, () => events.every(e => e.event === true)))
+  for (const e of ['touched', 'pulled-reactor', 'opened-reactor', 'taken-apart', 'button-ping', 'button-blow', 'mode-pipe', 'pipe-crushed', 'stayed-30-seconds']) assert.ok(sent.includes('submarine-' + e), 'not counted: ' + e)
+  console.log(`Keyboard, ten window sizes and ${sent.length} counted actions OK`); await p.context().close()
   // ---- fingers
   const t = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); await ready(t); const cdp = await t.context().newCDPSession(t), touch = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) })
   await touch('touchStart', [150, 160], [240, 160]); for (let i = 1; i <= 8; i++) await touch('touchMove', [150 - i * 9, 160], [240 + i * 9, 160]); await touch('touchEnd'); assert.ok(await is(t, () => demo.cam.zoom) > 1.8, 'pinch does not zoom'); await t.tap('#reset'); await t.waitForTimeout(900)

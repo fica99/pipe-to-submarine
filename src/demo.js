@@ -6,6 +6,7 @@ import { makePuffs, makeWhale, makeDrops, makePress, pingMat } from './fx.js'
 import { Stage, setSea } from './stage.js'
 import { clamp, lerp, span, smooth, outCubic, spring, hash, noise } from './lib.js'
 import { sfx } from './sfx.js'
+import { count } from './count.js'
 
 const { sin, cos, PI, abs, max, min, exp, hypot, random } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D2R = PI / 180
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -13,7 +14,7 @@ const MAXD = 400, yOf = d => -0.3 * d - 1.2, dOf = y => max(0, (-1.2 - y) / 0.3)
 const TOUR = ['engine', 'reactor', 'air', 'galley', 'sauna', 'control', 'bunks', 'sonar', 'pressure', 'ballast', 'hull', 'sail', 'tail', 'prop'], SKIN = ['hull', 'nose', 'tail']
 const SPAN = { engine: 5.4, reactor: 5.4, air: 4.6, galley: 3.4, sauna: 3.4, control: 3.2, bunks: 3.4, sonar: 5.6, pressure: 15, ballast: 17, hull: 18, sail: 8, tail: 9, prop: 7, nose: 8, tiles: 20 }
 
-start().catch(e => { console.error(e); document.body.classList.add('dead') })
+start().catch(e => { console.error(e); count('no-3d'); document.body.classList.add('dead') })
 
 async function start() {
   const canvas = $('#sea'), coarse = matchMedia('(pointer: coarse)').matches, st = new Stage(canvas, { shadow: coarse ? 1024 : 2048 }), scene = st.scene
@@ -76,7 +77,7 @@ async function start() {
     if (S.ping >= 0) { S.ping += dt; S.dark = smooth(S.ping / 0.5) * (1 - smooth((S.ping - 5.6) / 0.8)); if (S.ping > 6.5) { S.ping = -1; S.dark = 0; sync() } }
     U.uDark.value = S.dark; U.uPing.value.set(isSub ? 10.5 : 0, S.y, 0, S.ping > 0.55 ? (S.ping - 0.55) * 36 : -1); U.uPing2.value = S.ping > 3.1 ? (S.ping - 3.1) * 36 : -1
     // the pipe gives up
-    if (!isSub && S.crushed < 0 && d > 50) { S.crushed = 0; shake(0.8); sfx('crush', 1); for (let i = 0; i < 260; i++) bubble(V(any(8), S.y + random(), any(2)), V(any(9), (random() - 0.3) * 8, any(9)), lerp(0.05, 0.3, random() ** 2.5), 2.6); say('Crushed at 50 meters. Go up for a new pipe.') }
+    if (!isSub && S.crushed < 0 && d > 50) { S.crushed = 0; shake(0.8); count('pipe-crushed'); sfx('crush', 1); for (let i = 0; i < 260; i++) bubble(V(any(8), S.y + random(), any(2)), V(any(9), (random() - 0.3) * 8, any(9)), lerp(0.05, 0.3, random() ** 2.5), 2.6); say('Crushed at 50 meters. Go up for a new pipe.') }
     else if (!isSub && S.crushed >= 0) { S.crushed += dt; if (d < 14) { S.crushed = -1; sfx('snap', 0.6); say('A new pipe. Try again, or switch to the submarine.') } }
     // parts that were pulled off
     for (const k in free) { const f = free[k], o = P[k].userData.off; if (f.held) continue; if (f.loose) { o.addScaledVector(f.v, dt); f.v.multiplyScalar(exp(-dt * 2.4)) } else if (o.lengthSq() > 1e-6) { f.v.addScaledVector(o, -140 * dt).multiplyScalar(exp(-dt * 13)); o.addScaledVector(f.v, dt); if (o.length() < 0.02 && f.v.length() < 0.3) { o.set(0, 0, 0); f.v.set(0, 0, 0) } } }
@@ -123,7 +124,7 @@ async function start() {
     }
     return null
   }
-  const used = () => { document.body.classList.add('used'); sfx.wake() }
+  const used = () => { count('touched'); document.body.classList.add('used'); sfx.wake() }
   const mid2 = () => { const [a, b] = [...touch.values()]; return { d: hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 } }
   canvas.addEventListener('pointerdown', e => {
     used(); canvas.setPointerCapture(e.pointerId); touch.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; tag(null); hand = true; cam.azV = cam.elV = 0; document.body.classList.add('grab')
@@ -135,7 +136,7 @@ async function start() {
     const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; moved += abs(dx) + abs(dy)
     if (pinch && touch.size === 2) { const n = mid2(); cam.zoom = clamp(pinch.z * n.d / pinch.d, 0.4, 4); cam.az -= (n.x - pinch.x) * 0.3; cam.el += (n.y - pinch.y) * 0.25; pinch.x = n.x; pinch.y = n.y; return }
     if (!grab) { const k = 260 / min(innerWidth, 900); cam.az -= dx * k; cam.el += dy * k * 0.7; cam.azV = -dx * k * 30; cam.elV = dy * k * 20; return }
-    if (moved < 7 || S.build < 1) return; const g = P[grab.id], f = free[grab.id]; if (!f.held) { f.held = true; f.loose = false; sfx('grab', 0.5) }
+    if (moved < 7 || S.build < 1) return; const g = P[grab.id], f = free[grab.id]; if (!f.held) { f.held = true; f.loose = false; sfx('grab', 0.5); count('pulled-' + grab.id) }
     aimRay(e.clientX, e.clientY); if (!ray.ray.intersectPlane(plane, hitP)) return
     from.copy(g.userData.off); g.userData.off.copy(grab.off0).add(hitP.sub(grab.p0)).clampLength(0, 30); const now = performance.now(), s = max(8, now - grab.t) / 1000; grab.t = now; f.v.lerp(from.subVectors(g.userData.off, from).divideScalar(s), 0.35).clampLength(0, 30); tag(grab.id, e.clientX, e.clientY)
   })
@@ -153,7 +154,7 @@ async function start() {
   // ---------------------------------------------------------------- the card of a part
   const card = $('#card'), line = $('#line'), dot = V()
   function choose(id) {
-    if (S.picked && !id) sfx('tick', 0.4); S.picked = id; card.hidden = line.toggleAttribute('hidden', !id); document.body.classList.toggle('picked', !!id); tag(null); if (!id) return sync()
+    if (S.picked && !id) sfx('tick', 0.4); S.picked = id; card.hidden = line.toggleAttribute('hidden', !id); document.body.classList.toggle('picked', !!id); tag(null); if (!id) return sync(); count('opened-' + id)
     $('#name').textContent = P[id].userData.name; $('#info').textContent = P[id].userData.info; cam.zoom = 1; if (![...SKIN, 'sail', 'prop', 'tiles'].includes(id)) S.openTo = 1; sfx('tick', 0.6); sync()
   }
   const tour = n => { if (S.mode !== 'sub') setMode('sub'); const i = TOUR.indexOf(S.picked); choose(TOUR[i < 0 ? (n > 0 ? 0 : TOUR.length - 1) : (i + n + TOUR.length) % TOUR.length]) }
@@ -170,7 +171,7 @@ async function start() {
     apart.value = S.apartTo * 100; apart.style.setProperty('--v', S.apartTo * 100 + '%'); $('#back').hidden = !Object.values(free).some(f => f.loose); for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === S.mode)
     document.body.classList.toggle('pipe', S.mode === 'pipe'); tape.setAttribute('aria-valuenow', Math.round(S.depthTo)); tape.setAttribute('aria-valuetext', `${Math.round(S.depthTo)} meters`)
   }
-  const dive = d => { if (S.blow) return; used(); S.depthTo = clamp(d, 0, MAXD); sync() }
+  const dive = d => { if (S.blow) return; used(); S.depthTo = clamp(d, 0, MAXD); if (S.depthTo === MAXD) count('depth-400'); sync() }
   const putBack = now => { for (const k in free) { free[k].loose = free[k].held = false; if (now) { free[k].v.set(0, 0, 0); P[k].userData.off.set(0, 0, 0) } } if (!now) sfx('snap', 0.7); sync() }
   function setMode(m) {
     if (S.mode === m) return; S.mode = m; choose(null); putBack(true); S.apartTo = S.apart = 0; S.crushed = -1; S.blow = S.flew = false
@@ -181,15 +182,15 @@ async function start() {
   const onTape = e => { const r = marks.getBoundingClientRect(); dive((e.clientY - r.top) / r.height * MAXD) }
   tape.addEventListener('pointerdown', e => { e.preventDefault(); tape.focus({ preventScroll: true }); tape.setPointerCapture(e.pointerId); onTape(e) }); tape.addEventListener('pointermove', e => { if (tape.hasPointerCapture(e.pointerId)) onTape(e) })
   tape.addEventListener('keydown', e => { const s = { ArrowDown: 10, ArrowUp: -10, ArrowRight: 10, ArrowLeft: -10, PageDown: 50, PageUp: -50, Home: -MAXD, End: MAXD }[e.key]; if (s) { e.preventDefault(); dive(S.depthTo + s) } })
-  apart.addEventListener('input', () => { used(); const v = apart.value / 100; if (S.apartTo < 0.5 !== v < 0.5) sfx('grab', 0.6); S.apartTo = v; sync() })
-  const on = (id, f) => $(id).addEventListener('click', () => { used(); f(); sync() })
+  apart.addEventListener('input', () => { used(); const v = apart.value / 100; if (S.apartTo < 0.5 !== v < 0.5) sfx('grab', 0.6); S.apartTo = v; if (v > 0.5) count('taken-apart'); sync() })
+  const on = (id, f) => $(id).addEventListener('click', () => { used(); count('button-' + id.slice(1)); f(); sync() })
   on('#hull', () => { S.openTo = S.openTo > 0.5 ? 0 : 1; if (!S.openTo && S.picked) choose(null); sfx('hull', 0.7) })
   on('#quiet', () => { S.quietTo = S.quietTo > 0.5 ? 0 : 1; sfx('tiles', 0.8); say(S.quietTo ? 'Rubber tiles and seven curved blades. Now it is quiet.' : 'Bare hull and four old blades. Everybody hears you.') })
   on('#ping', () => { if (S.ping >= 0) return; choose(null); S.ping = 0; sfx('ping', 1, 0.55) })
   on('#blow', () => { if (S.blow) return; choose(null); S.apartTo = 0; S.blow = true; S.flew = false; S.vy = max(S.vy, 0); sfx('blow', 0.9) })
   on('#tour', () => S.picked ? choose(null) : tour(1)); on('#next', () => tour(1)); on('#prev', () => tour(-1)); on('#close', () => { choose(null); canvas.focus({ preventScroll: true }) }); on('#back', () => { putBack(); canvas.focus({ preventScroll: true }) }); on('#mute', () => { sfx.off = !sfx.off })
   on('#reset', () => { Object.assign(cam, { az: AZ, el: 7, zoom: 1, azV: 0, elV: 0 }); choose(null); S.apartTo = 0; S.openTo = 1; putBack() })
-  for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => { used(); setMode(b.dataset.mode) })
+  for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => { used(); count('mode-' + b.dataset.mode); setMode(b.dataset.mode) })
   const KEYS = { ArrowLeft: () => { cam.az -= 8 }, ArrowRight: () => { cam.az += 8 }, ArrowUp: () => { cam.el += 6 }, ArrowDown: () => { cam.el -= 6 }, '+': () => { cam.zoom = min(4, cam.zoom * 1.15) }, '=': () => { cam.zoom = min(4, cam.zoom * 1.15) }, '-': () => { cam.zoom = max(0.4, cam.zoom / 1.15) }, Enter: () => tour(1) }
   canvas.addEventListener('keydown', e => { if (!KEYS[e.key]) return; e.preventDefault(); used(); KEYS[e.key]() }); addEventListener('keydown', e => { if (e.key === 'Escape' && S.picked) { choose(null); canvas.focus({ preventScroll: true }) } })
 

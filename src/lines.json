@@ -1047,8 +1047,8 @@
  },
  {
   "id": "home",
-  "text": "So add bunks, a sauna, and a cook making borscht, four hundred meters down.",
-  "dur": 4.95,
+  "text": "So add bunks, a sauna, and a cook making tomato soup, four hundred meters down.",
+  "dur": 5.375,
   "words": [
    [
     "So",
@@ -1063,62 +1063,67 @@
    [
     "bunks",
     0.675,
-    1.125
+    1.15
    ],
    [
     "a",
-    1.2,
-    1.312
+    1.225,
+    1.337
    ],
    [
     "sauna",
-    1.312,
-    1.675
+    1.337,
+    1.725
    ],
    [
     "and",
-    1.725,
-    1.837
-   ],
-   [
-    "a",
-    1.837,
+    1.8,
     1.913
    ],
    [
-    "cook",
+    "a",
     1.913,
-    2.175
+    1.988
+   ],
+   [
+    "cook",
+    1.988,
+    2.25
    ],
    [
     "making",
-    2.175,
-    2.525
+    2.25,
+    2.6
    ],
    [
-    "borscht",
-    2.525,
-    3.125
+    "tomato",
+    2.6,
+    2.987
+   ],
+   [
+    "soup",
+    2.987,
+    3.475
    ],
    [
     "four",
-    3.263,
-    3.5
+    3.612,
+    3.85
    ],
    [
     "hundred",
-    3.5,
-    3.737
+    3.85,
+    4.125
    ],
    [
     "meters",
-    3.737,
-    4.1
+    4.125,
+    4.5
    ],
    [
     "down",
-    4.1,
-    4.7
+    4.5,
+    5.125
    ]
   ]
  },

@@ -20,6 +20,10 @@ With a keyboard: Tab moves between the controls. When the 3D view has focus, the
 
 The boat is an illustration, not a drawing of a real one. Sizes and the layout are simplified.
 
+## Statistics
+
+The published site counts visits and actions with [GoatCounter](https://www.goatcounter.com): which parts people open and pull, which buttons they use, and if they stay for 30 seconds or 2 minutes. It uses no cookies and stores no IP addresses. Each action counts once per visit. The offline file counts nothing. To leave out your own visits, open the site once with `#toggle-goatcounter` at the end of the address.
+
 ## Build and Test
 
 Install Node.js 24 and Google Chrome, then run these commands from the repository root:
@@ -31,6 +35,7 @@ npm test
 ```
 
 - `src/index.html`, `src/style.css`, `src/demo.js`: the interactive model.
+- `src/count.js`: names of the actions that are counted on the published site.
 - `src/sub.js`: the submarine. `src/sea.js`: water, sky and light rays. `src/fx.js`: steam, drops, the whale. `src/stage.js`: lights, camera lens and colours.
 - `src/film.js`, `src/plan.js`, `src/hud.js`, `src/type3d.js`: the film. It uses the same boat and the same sea.
 - `film/`: renders the film. See [film/CREDITS.md](film/CREDITS.md).
