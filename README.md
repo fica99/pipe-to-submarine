@@ -1,6 +1,6 @@
 # Pipe to Submarine
 
-**[Play it in your browser](https://fica99.github.io/pipe-to-submarine/)**
+**[Play it in your browser](https://ficarolls.github.io/pipe-to-submarine/)**
 
 A 3D submarine that you can take apart, and the film made from it. To play offline, open [dist/index.html](dist/index.html) in a browser. The file includes all scripts, fonts and sounds. It needs WebGL 2.
 
